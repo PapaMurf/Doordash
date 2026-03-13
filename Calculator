@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dash Calc">
+<title>Pro DoorDash Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:#080c14;font-family:'DM Mono',monospace;min-height:100vh;padding:16px 12px 40px;
+    background-image:radial-gradient(ellipse at 20% 50%,#0d1a2e 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,#0a1520 0%,transparent 50%);}
+  input{font-family:'DM Mono',monospace;-webkit-appearance:none;}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#1e2940;outline:none;width:100%;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#3d8aff;cursor:pointer;box-shadow:0 0 6px #3d8aff88;}
+  input[type=number]{-webkit-appearance:none;appearance:none;}
+  ::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-track{background:#0d1117;} ::-webkit-scrollbar-thumb{background:#1e2940;border-radius:2px;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .wrap{max-width:420px;margin:0 auto;}
+  .header{text-align:center;margin-bottom:18px;}
+  .header-sub{font-size:10px;color:#3d8aff;letter-spacing:6px;text-transform:uppercase;margin-bottom:4px;}
+  .header-title{font-family:'Bebas Neue',cursive;font-size:30px;color:#c8d0e0;letter-spacing:3px;}
+  .header-line{width:60px;height:2px;background:linear-gradient(90deg,transparent,#3d8aff,transparent);margin:8px auto 0;}
+  .banner{border-radius:12px;padding:18px 20px;margin-bottom:14px;border:1px solid var(--bc);background:var(--bg);
+    transition:all 0.4s ease;display:flex;align-items:center;justify-content:space-between;}
+  .banner-label{font-size:9px;color:#4a5568;letter-spacing:3px;text-transform:uppercase;margin-bottom:2px;}
+  .banner-decision{font-family:'Bebas Neue',cursive;font-size:38px;letter-spacing:4px;line-height:1;}
+  .banner-sub{font-size:10px;color:#4a5568;margin-top:3px;}
+  .banner-emoji{font-size:40px;}
+  .gauges{background:#0d1117;border:1px solid #1e2940;border-radius:12px;padding:14px 8px;margin-bottom:12px;display:flex;justify-content:space-around;}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .gauge-val{font-size:12px;font-weight:700;letter-spacing:1px;}
+  .gauge-label{font-size:9px;color:#4a5568;text-transform:uppercase;letter-spacing:2px;}
+  .card{background:#0d1117;border:1px solid #1e2940;border-radius:12px;padding:14px;margin-bottom:12px;}
+  .card-title{font-size:9px;color:#3d8aff;letter-spacing:4px;text-transform:uppercase;margin-bottom:12px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:9px;color:#4a5568;text-transform:uppercase;letter-spacing:2px;}
+  .field-wrap{position:relative;display:flex;align-items:center;}
+  .field-pre{position:absolute;left:9px;font-size:13px;color:#5a6a8a;pointer-events:none;}
+  .field-suf{position:absolute;right:9px;font-size:11px;color:#5a6a8a;pointer-events:none;}
+  .field input[type=number]{width:100%;background:#0d1117;border:1px solid #1e2940;border-radius:6px;
+    padding:9px 10px;color:#c8d0e0;font-size:14px;outline:none;transition:border-color 0.2s;}
+  .field input[type=number]:focus{border-color:#3d8aff;}
+  .field input[type=number].pre{padding-left:22px;}
+  .field input[type=number].suf{padding-right:36px;}
+  .field input[type=number].presuf{padding-left:22px;padding-right:42px;}
+  .field input[type=number].small{padding:7px 10px;font-size:12px;}
+  .field input[type=number].small.pre{padding-left:22px;}
+  .field input[type=number].small.suf{padding-right:36px;}
+  .field input[type=number].small.presuf{padding-left:22px;padding-right:42px;}
+  .optional-note{font-size:9px;color:#2a3d5a;margin-top:6px;letter-spacing:1px;text-align:center;}
+  .stat{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid #1a2030;}
+  .stat-label{font-size:10px;color:#4a5568;text-transform:uppercase;letter-spacing:1.5px;}
+  .stat-val{font-size:14px;font-weight:700;}
+  .criteria-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;margin-bottom:4px;}
+  .criteria-label{font-size:11px;}
+  .criteria-val{font-size:12px;font-weight:700;}
+  .risk-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#1a1000;border:1px solid #ffb30022;margin-top:4px;}
+  .risk-label{font-size:11px;color:#ffb300;}
+  .slider-wrap{display:flex;flex-direction:column;gap:6px;}
+  .slider-header{display:flex;justify-content:space-between;}
+  .slider-lbl{font-size:9px;color:#4a5568;text-transform:uppercase;letter-spacing:2px;}
+  .slider-val{font-size:11px;color:#3d8aff;}
+  .toggle-btn{width:100%;background:transparent;border:1px solid #1e2940;border-radius:10px;padding:10px 16px;
+    color:#4a5568;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;
+    margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+  .clear-btn{width:100%;background:transparent;border:1px solid #1e2940;border-radius:10px;padding:9px;
+    color:#4a5568;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;}
+  .footer{text-align:center;font-size:9px;color:#1e2940;letter-spacing:2px;text-transform:uppercase;}
+  .hidden{display:none;}
+  .fuel-note{font-size:9px;color:#3d5a8a;margin-top:8px;text-align:center;letter-spacing:1px;}
+  .section-divider{border-top:1px solid #1e2940;padding-top:12px;margin-top:4px;margin-bottom:12px;}
+  .section-mini-title{font-size:9px;color:#3d8aff;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+  .settings-fields{display:flex;flex-direction:column;gap:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="header-sub">Pro Driver Suite</div>
+    <div class="header-title">OFFER CALCULATOR</div>
+    <div class="header-line"></div>
+  </div>
+
+  <!-- Decision Banner -->
+  <div class="banner" id="banner" style="--bc:#4a556833;--bg:#0d1117;">
+    <div>
+      <div class="banner-label">Recommendation</div>
+      <div class="banner-decision" id="decision-text" style="color:#4a5568">WAITING</div>
+      <div class="banner-sub" id="decision-sub"></div>
+    </div>
+    <div class="banner-emoji" id="decision-emoji">⏳</div>
+  </div>
+
+  <!-- Gauges -->
+  <div class="gauges hidden" id="gauges-section">
+    <div class="gauge-wrap">
+      <svg width="80" height="56" viewBox="0 0 80 56">
+        <path d="M8 52 A36 36 0 0 1 72 52" fill="none" stroke="#1e2533" stroke-width="8" stroke-linecap="round"/>
+        <path id="gauge-mile-arc" d="M8 52 A36 36 0 0 1 72 52" fill="none" stroke="#4a5568" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 113"/>
+        <g id="gauge-mile-needle" transform="translate(40,52) rotate(-135)">
+          <line x1="0" y1="0" x2="0" y2="-26" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="3" fill="#4a5568"/>
+        </g>
+      </svg>
+      <div class="gauge-val" id="gauge-mile-val" style="color:#4a5568">—</div>
+      <div class="gauge-label">$/mile</div>
+    </div>
+    <div class="gauge-wrap">
+      <svg width="80" height="56" viewBox="0 0 80 56">
+        <path d="M8 52 A36 36 0 0 1 72 52" fill="none" stroke="#1e2533" stroke-width="8" stroke-linecap="round"/>
+        <path id="gauge-hr-arc" d="M8 52 A36 36 0 0 1 72 52" fill="none" stroke="#4a5568" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 113"/>
+        <g id="gauge-hr-needle" transform="translate(40,52) rotate(-135)">
+          <line x1="0" y1="0" x2="0" y2="-26" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="3" fill="#4a5568"/>
+        </g>
+      </svg>
+      <div class="gauge-val" id="gauge-hr-val" style="color:#4a5568">—</div>
+      <div class="gauge-label">profit/hr</div>
+    </div>
+    <div class="gauge-wrap">
+      <svg width="80" height="56" viewBox="0 0 80 56">
+        <path d="M8 52 A36 36 0 0 1 72 52" fill="none" stroke="#1e2533" stroke-width="8" stroke-linecap="round"/>
+        <path id="gauge-net-arc" d="M8 52 A36 36 0 0 1 72 52" fill="none" stroke="#4a5568" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 113"/>
+        <g id="gauge-net-needle" transform="translate(40,52) rotate(-135)">
+          <line x1="0" y1="0" x2="0" y2="-26" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="3" fill="#4a5568"/>
+        </g>
+      </svg>
+      <div class="gauge-val" id="gauge-net-val" style="color:#4a5568">—</div>
+      <div class="gauge-label">net profit</div>
+    </div>
+  </div>
+
+  <!-- Offer Inputs -->
+  <div class="card">
+    <div class="card-title">▸ Offer Details</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Offer Pay</label>
+        <div class="field-wrap">
+          <span class="field-pre">$</span>
+          <input type="number" class="pre" id="offerPay" placeholder="16.75" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label>Distance (to customer)</label>
+        <div class="field-wrap">
+          <input type="number" class="suf" id="distance" placeholder="12.8" step="0.1" inputmode="decimal">
+          <span class="field-suf">mi</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Est. Time</label>
+        <div class="field-wrap">
+          <input type="number" class="suf" id="estTime" placeholder="28" step="1" inputmode="decimal">
+          <span class="field-suf">min</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Dist. to Restaurant</label>
+        <div class="field-wrap">
+          <input type="number" class="suf" id="distRest" placeholder="0" step="0.1" inputmode="decimal">
+          <span class="field-suf">mi</span>
+        </div>
+      </div>
+    </div>
+    <div class="optional-note">↑ Distance to restaurant is optional — skip if you're already nearby</div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="results-section">
+    <div class="card-title">▸ Breakdown</div>
+    <div class="stat"><span class="stat-label">Offer Pay</span><span class="stat-val" id="r-pay" style="color:#c8d0e0"></span></div>
+    <div class="stat"><span class="stat-label">Total Distance</span><span class="stat-val" id="r-dist" style="color:#c8d0e0"></span></div>
+    <div class="stat"><span class="stat-label">$ / Mile</span><span class="stat-val" id="r-dpm"></span></div>
+    <div class="stat"><span class="stat-label">Adjusted Time</span><span class="stat-val" id="r-time" style="color:#c8d0e0"></span></div>
+    <div class="stat"><span class="stat-label">Hourly Rate</span><span class="stat-val" id="r-hourly"></span></div>
+    <div class="stat"><span class="stat-label">Fuel Cost</span><span class="stat-val" style="color:#ff3d57" id="r-fuel"></span></div>
+    <div class="stat"><span class="stat-label">Net Profit</span><span class="stat-val" id="r-net"></span></div>
+    <div class="stat" style="border-bottom:none;"><span class="stat-label">Profit / Hour</span><span class="stat-val" id="r-pph"></span></div>
+  </div>
+
+  <!-- Criteria -->
+  <div class="card hidden" id="criteria-section">
+    <div class="card-title">▸ Criteria Check</div>
+    <div id="criteria-mile" class="criteria-row"><span class="criteria-label"></span><span class="criteria-val"></span></div>
+    <div id="criteria-hr" class="criteria-row"><span class="criteria-label"></span><span class="criteria-val"></span></div>
+    <div id="criteria-profit" class="criteria-row"><span class="criteria-label"></span><span class="criteria-val"></span></div>
+    <div id="risk-row" class="risk-row hidden"><span class="risk-label">⚠️ High wait time or heavy traffic — factor this in</span></div>
+  </div>
+
+  <!-- Settings Toggle -->
+  <button class="toggle-btn" onclick="toggleSettings()">
+    <span>⚙ Driver Settings</span><span id="settings-arrow">▼ expand</span>
+  </button>
+
+  <div class="card hidden" id="settings-section">
+    <div class="card-title">▸ Your Goals & Conditions</div>
+
+    <div class="grid2" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Min $/Mile</label>
+        <div class="field-wrap">
+          <span class="field-pre">$</span>
+          <input type="number" class="small pre" id="s-dpm" value="1.5" step="0.1" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label>Min Hourly</label>
+        <div class="field-wrap">
+          <span class="field-pre">$</span>
+          <input type="number" class="small pre" id="s-hourly" value="20" step="1" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field" style="grid-column:1/-1;">
+        <label>Min Net Profit Per Order</label>
+        <div class="field-wrap">
+          <span class="field-pre">$</span>
+          <input type="number" class="small pre" id="s-minnet" value="5" step="0.5" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-mini-title">⛽ Fuel</div>
+      <div class="grid2">
+        <div class="field">
+          <label>Gas Price</label>
+          <div class="field-wrap">
+            <span class="field-pre">$</span>
+            <input type="number" class="small presuf" id="s-gas" value="3.50" step="0.01" inputmode="decimal">
+            <span class="field-suf">/gal</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Your Car's MPG</label>
+          <div class="field-wrap">
+            <input type="number" class="small suf" id="s-mpg" value="28" step="1" inputmode="decimal">
+            <span class="field-suf">mpg</span>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-note" id="fuel-note">⛽ Fuel cost: $0.125 / mile</div>
+    </div>
+
+    <div class="settings-fields">
+      <div class="slider-wrap">
+        <div class="slider-header">
+          <span class="slider-lbl">Avg Wait Time at Restaurant</span>
+          <span class="slider-val" id="lbl-wait">5 min</span>
+        </div>
+        <input type="range" id="s-wait" min="0" max="30" step="1" value="5"
+          oninput="document.getElementById('lbl-wait').textContent=this.value+' min';recalc()">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-header">
+          <span class="slider-lbl">Traffic Multiplier</span>
+          <span class="slider-val" id="lbl-traffic">1.0×</span>
+        </div>
+        <input type="range" id="s-traffic" min="1.0" max="2.0" step="0.05" value="1.0"
+          oninput="document.getElementById('lbl-traffic').textContent=parseFloat(this.value).toFixed(2)+'×';recalc()">
+      </div>
+    </div>
+  </div>
+
+  <button class="clear-btn" onclick="clearOffer()">✕ Clear Offer</button>
+  <div class="footer">Pro DoorDash Offer Calculator • Real-time Analysis</div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let settingsOpen = false;
+
+  function toggleSettings(){
+    settingsOpen = !settingsOpen;
+    $('settings-section').classList.toggle('hidden', !settingsOpen);
+    $('settings-arrow').textContent = settingsOpen ? '▲ collapse' : '▼ expand';
+  }
+
+  function clearOffer(){
+    ['offerPay','distance','estTime','distRest'].forEach(id => $(id).value = '');
+    recalc();
+  }
+
+  function fmt(n){ return isNaN(n)||!isFinite(n) ? '—' : '$'+Math.abs(n).toFixed(2); }
+
+  function setGauge(arcId, needleId, valId, value, min, max, color){
+    const pct = Math.min(Math.max((value-min)/(max-min),0),1);
+    $(arcId).setAttribute('stroke-dasharray', (pct*113)+' 113');
+    $(arcId).setAttribute('stroke', color);
+    $(arcId).style.filter = `drop-shadow(0 0 4px ${color})`;
+    $(needleId).setAttribute('transform', `translate(40,52) rotate(${-135+pct*270})`);
+    $(needleId).querySelector('line').setAttribute('stroke', color);
+    $(needleId).querySelector('circle').setAttribute('fill', color);
+    $(valId).textContent = isNaN(value)||!isFinite(value) ? '—' : '$'+value.toFixed(2);
+    $(valId).style.color = color;
+  }
+
+  function setCriteria(id, ok, label, val){
+    const el = $(id);
+    const color = ok ? '#00e676' : '#ff3d57';
+    el.style.background = ok ? '#001a0a' : '#1a0005';
+    el.style.border = `1px solid ${ok ? '#00e67622' : '#ff3d5722'}`;
+    el.children[0].textContent = (ok ? '✓ ' : '✗ ') + label;
+    el.children[0].style.color = color;
+    el.children[1].textContent = val;
+    el.children[1].style.color = color;
+  }
+
+  function updateFuelNote(){
+    const gas = parseFloat($('s-gas').value)||3.50;
+    const mpg = parseFloat($('s-mpg').value)||28;
+    const perMile = mpg > 0 ? gas/mpg : 0;
+    $('fuel-note').textContent = `⛽ Fuel cost: $${perMile.toFixed(3)} / mile`;
+  }
+
+  function recalc(){
+    updateFuelNote();
+    const pay    = parseFloat($('offerPay').value)||0;
+    const dist   = parseFloat($('distance').value)||0;
+    const time   = parseFloat($('estTime').value)||0;
+    const toRest = parseFloat($('distRest').value)||0; // optional, defaults 0
+    const minDpm = parseFloat($('s-dpm').value)||1.5;
+    const minHr  = parseFloat($('s-hourly').value)||20;
+    const minNet = parseFloat($('s-minnet').value)||5;
+    const gas    = parseFloat($('s-gas').value)||3.50;
+    const mpg    = parseFloat($('s-mpg').value)||28;
+    const wait   = parseFloat($('s-wait').value)||0;
+    const traffic= parseFloat($('s-traffic').value)||1.0;
+
+    const fuelPerMile = mpg > 0 ? gas/mpg : 0;
+    const hasInput = pay>0 && dist>0 && time>0;
+
+    if(!hasInput){
+      $('decision-text').textContent = 'WAITING';
+      $('decision-text').style.color = '#4a5568';
+      $('decision-emoji').textContent = '⏳';
+      $('decision-sub').textContent = '';
+      $('banner').style.setProperty('--bc','#4a556833');
+      $('banner').style.setProperty('--bg','#0d1117');
+      $('gauges-section').classList.add('hidden');
+      $('results-section').classList.add('hidden');
+      $('criteria-section').classList.add('hidden');
+      return;
+    }
+
+    const totalDist = dist + toRest;
+    const adjTime   = (time + wait) * traffic;
+    const dpm       = totalDist > 0 ? pay / totalDist : 0;
+    const hourly    = adjTime > 0 ? pay / (adjTime/60) : 0;
+    const fuel      = totalDist * fuelPerMile;
+    const net       = pay - fuel;
+    const pph       = adjTime > 0 ? net / (adjTime/60) : 0;
+
+    const mileOk   = dpm >= minDpm;
+    const hrOk     = pph >= minHr;
+    const profitOk = net >= minNet;
+    const highRisk = wait > 10 || traffic >= 1.3;
+    const score    = (mileOk?1:0) + (hrOk?1:0) + (profitOk?1:0);
+
+    let decision, dc, dbg, emoji;
+    if(score===3 && !highRisk){ decision='ACCEPT'; dc='#00e676'; dbg='#001a0a'; emoji='✅'; }
+    else if(score===0)        { decision='DECLINE'; dc='#ff3d57'; dbg='#1a0005'; emoji='❌'; }
+    else                      { decision='MAYBE';   dc='#ffb300'; dbg='#1a1000'; emoji='🤔'; }
+
+    $('banner').style.setProperty('--bc', dc+'33');
+    $('banner').style.setProperty('--bg', dbg);
+    $('decision-text').textContent = decision;
+    $('decision-text').style.color = dc;
+    $('decision-emoji').textContent = emoji;
+    $('decision-sub').textContent = `${score}/3 criteria met${highRisk && decision!=='DECLINE' ? ' • ⚠️ high risk' : ''}`;
+
+    const mileColor   = mileOk   ? '#00e676' : '#ff3d57';
+    const hrColor     = hrOk     ? '#00e676' : '#ff3d57';
+    const profitColor = profitOk ? '#00e676' : '#ff3d57';
+
+    $('gauges-section').classList.remove('hidden');
+    setGauge('gauge-mile-arc','gauge-mile-needle','gauge-mile-val', dpm,  0, 4,  mileColor);
+    setGauge('gauge-hr-arc',  'gauge-hr-needle',  'gauge-hr-val',   pph,  0, 60, hrColor);
+    setGauge('gauge-net-arc', 'gauge-net-needle', 'gauge-net-val',  net,  0, 20, profitColor);
+
+    $('results-section').classList.remove('hidden');
+    $('r-pay').textContent  = fmt(pay);
+    $('r-dist').textContent = totalDist.toFixed(1)+(toRest>0 ? ' mi (incl. '+toRest.toFixed(1)+' to restaurant)' : ' mi');
+    $('r-dpm').textContent  = fmt(dpm);  $('r-dpm').style.color  = mileColor;
+    $('r-time').textContent = adjTime.toFixed(0)+' min'+(traffic>1 ? ' (×'+traffic.toFixed(2)+' traffic)' : '');
+    $('r-hourly').textContent = fmt(hourly)+'/hr'; $('r-hourly').style.color = hrColor;
+    $('r-fuel').textContent = '-'+fmt(fuel);
+    $('r-net').textContent  = fmt(net);  $('r-net').style.color  = profitColor;
+    $('r-pph').textContent  = fmt(pph)+'/hr'; $('r-pph').style.color = hrColor;
+
+    $('criteria-section').classList.remove('hidden');
+    setCriteria('criteria-mile',   mileOk,   `$/mi ≥ $${minDpm}`,  fmt(dpm));
+    setCriteria('criteria-hr',     hrOk,     `Profit/hr ≥ $${minHr}`, fmt(pph)+'/hr');
+    setCriteria('criteria-profit', profitOk, `Net profit ≥ $${minNet}`, fmt(net));
+    $('risk-row').classList.toggle('hidden', !highRisk);
+  }
+
+  ['offerPay','distance','estTime','distRest','s-dpm','s-hourly','s-minnet','s-gas','s-mpg']
+    .forEach(id => $(id).addEventListener('input', recalc));
+
+  updateFuelNote();
+</script>
+</body>
+</html>
